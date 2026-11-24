@@ -45,7 +45,7 @@ service.interceptors.request.use(
   },
   (error) => {
     console.log(error)
-    Promise.reject(error)
+    return Promise.reject(error)
   }
 )
 
@@ -53,8 +53,7 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   (res) => {
     if (res.status !== 200) {
-      Promise.reject('network error')
-      return
+      return Promise.reject('network error')
     }
     // 未设置状态码则默认成功状态
     const { code, msg } = res.data
