@@ -5,6 +5,6 @@ export default function createComponents() {
   return Components({
     dts: false,
     dirs: [],
-    resolvers: [ElementPlusResolver({ importStyle: 'sass' })]
+    resolvers: [ElementPlusResolver({ importStyle: false })]
   })
 }

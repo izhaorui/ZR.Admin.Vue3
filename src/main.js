@@ -2,10 +2,7 @@ import { createApp, defineAsyncComponent } from 'vue'
 // import Cookies from 'js-cookie'
 
 import 'dayjs/locale/zh-cn'
-import 'element-plus/es/components/loading/style/css'
-import 'element-plus/es/components/message-box/style/css'
-import 'element-plus/es/components/message/style/css'
-import 'element-plus/es/components/notification/style/css'
+import 'element-plus/dist/index.css'
 import '@/assets/styles/index.scss' // global css
 
 import App from './App'
