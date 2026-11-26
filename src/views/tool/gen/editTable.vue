@@ -11,7 +11,14 @@
         <el-alert type="success"
           >查看文档：<a target="_blank" href="http://www.izhaorui.cn/doc/backend/code.html">https://www.izhaorui.cn/doc/backend/code.html</a>
         </el-alert>
-        <el-table ref="dragTableRef" v-loading="loading" :data="columns" row-key="columnId" min-height="80px" :max-height="tableHeight">
+        <el-table
+          class="gen-table"
+          ref="dragTableRef"
+          v-loading="loading"
+          :data="columns"
+          row-key="columnId"
+          min-height="80px"
+          :max-height="tableHeight">
           <el-table-column label="#" type="index" class-name="allowDrag" width="60" fixed />
           <el-table-column label="字段列名" prop="columnName" :show-overflow-tooltip="true" width="90" fixed />
           <el-table-column label="字段描述" fixed width="120">
@@ -38,11 +45,49 @@
               <el-input v-model="scope.row.csharpField"></el-input>
             </template>
           </el-table-column>
-          <el-table-column label="必填" width="60" align="center">
+          <el-table-column label="必填" width="70" align="center">
             <template #default="scope">
               <!-- <el-checkbox v-model="scope.row.isRequired"></el-checkbox> -->
               <el-switch v-model="scope.row.isRequired" />
             </template>
+          </el-table-column>
+          <el-table-column label="验证规则" align="center" label-class-name="text-warning" min-width="300">
+            <template #header>
+              <span>
+                <el-tooltip content="字段校验规则，生成前后端一致的验证代码" placement="top">
+                  <el-icon :size="14"><questionFilled /></el-icon>
+                </el-tooltip>
+                验证规则
+              </span>
+            </template>
+            <el-table-column label="类型" width="88" align="center">
+              <template #default="scope">
+                <el-select v-model="scope.row.validationType" clearable placeholder="无" style="width: 100%">
+                  <el-option label="邮箱" value="Email" />
+                  <el-option label="手机" value="Phone" />
+                  <el-option label="身份证" value="IdCard" />
+                  <el-option label="URL" value="Url" />
+                  <el-option label="正则" value="Regex" />
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column label="表达式/范围" min-width="230" align="center">
+              <template #default="scope">
+                <el-input v-if="scope.row.validationType === 'Regex'" v-model="scope.row.regexPattern" placeholder="正则表达式" />
+                <div v-else-if="['int', 'long', 'decimal', 'double'].includes(scope.row.csharpType)" class="gen-range">
+                  <el-input-number v-model="scope.row.validationMin" placeholder="最小" class="gen-range-item" controls-position="right" />
+                  <span class="gen-range-sep">~</span>
+                  <el-input-number v-model="scope.row.validationMax" placeholder="最大" class="gen-range-item" controls-position="right" />
+                </div>
+                <el-input-number
+                  v-else-if="scope.row.csharpType === 'string'"
+                  v-model="scope.row.validationMinLength"
+                  :min="1"
+                  placeholder="最小长度"
+                  style="width: 100%"
+                  controls-position="right" />
+              </template>
+            </el-table-column>
           </el-table-column>
           <el-table-column label="前端" align="center" label-class-name="text-info">
             <template #header>
@@ -84,7 +129,7 @@
                 <el-checkbox v-model="scope.row.isEdit" :disabled="scope.row.isPk || scope.row.isIncrement"></el-checkbox>
               </template>
             </el-table-column> -->
-            <el-table-column label="自动填充" width="90" align="center">
+            <el-table-column label="自动填充" width="104" align="center">
               <template #header>
                 <span>
                   <el-tooltip content="如果数据库有默认值，选择后会自动插入默认值" placement="top">
@@ -117,7 +162,7 @@
                 </el-checkbox>
               </template>
             </el-table-column>
-            <el-table-column label="查询方式" width="100" align="center">
+            <el-table-column label="查询方式" width="110" align="center">
               <template #default="scope">
                 <el-select v-model="scope.row.queryType" style="width: 80px" :disabled="scope.row.htmlType == 'datetime'" v-if="scope.row.isQuery">
                   <el-option label="=" value="EQ" />
@@ -133,7 +178,7 @@
             </el-table-column>
           </el-table-column>
 
-          <el-table-column label="表单显示类型" width="140">
+          <el-table-column label="表单显示类型" width="152">
             <template #default="scope">
               <el-select v-model="scope.row.htmlType" style="width: 120px">
                 <el-option label="文本框" value="input" />
@@ -357,5 +402,24 @@ handleQuery()
 <style>
 .sortable-ghost {
   background: burlywood;
+}
+/* 代码生成-字段信息表：压缩单元格左右内边距，验证规则区域按可用宽度自适应 */
+.el-table.gen-table .cell {
+  padding: 0 6px;
+}
+.gen-table .gen-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.gen-table .gen-range .gen-range-item {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+.gen-table .gen-range-sep {
+  flex: none;
+  color: var(--el-text-color-secondary);
 }
 </style>
